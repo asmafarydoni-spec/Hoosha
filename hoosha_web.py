@@ -62,7 +62,14 @@ with st.expander("🔑 تنظیم کلید API خودت (اینجا کلیک ک�
 
     ✅ تمام! حالا می‌تونی با هوشا چت کنی و هزینه‌اش از حساب خودت کم می‌شه.
     """)
-    
+    key_input = st.text_input(
+      "اوال ای خودت را اینجا وارد کلید API
+کن:",
+value=st.session_state.user_api_key,
+        type="password",
+        key="unique_api_key_input"
+        (
+        
     if st.button("ذخیره کلید"):
         if key_input.strip():
             st.session_state.user_api_key = key_input.strip()
