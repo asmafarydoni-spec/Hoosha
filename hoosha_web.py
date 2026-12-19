@@ -7,8 +7,6 @@ import edge_tts
 
 st.set_page_config(page_title="هوشا", page_icon="⚡", layout="centered")
 
-# ⚠️ کلید API خودت را اینجا جایگزین کن
-AVALAI_API_KEY = "aa-NCUVlwgYM4TzHI0QNKCt5QItHlwp1svJM0NeNWsOUZWaJPcm"
 API_URL = "https://api.avalai.ir/v1/chat/completions"
 MODEL_NAME = "gemini-3.8-flash"
 
@@ -44,6 +42,24 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
+# --- بخش وارد کردن کلید API توسط خود کاربر ---
+if "user_api_key" not in st.session_state:
+    st.session_state.user_api_key = ""
+
+with st.expander("🔑 تنظیم کلید API خودت (اینجا کلیک کن)", expanded=(st.session_state.user_api_key == "")):
+    key_input = st.text_input(
+        "کلید API آوال‌ای خودت را اینجا وارد کن:",
+        value=st.session_state.user_api_key,
+        type="password"
+    )
+    if st.button("ذخیره کلید"):
+        if key_input.strip():
+            st.session_state.user_api_key = key_input.strip()
+            st.success("✅ کلید ذخیره شد! حالا می‌تونی چت کنی.")
+            st.rerun()
+        else:
+            st.warning("⚠️ کلید نمی‌تواند خالی باشد.")
+
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
@@ -75,7 +91,7 @@ if prompt := st.chat_input("پیام خود را بنویسید..."):
         st.markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
 
-    # --- پاسخ مستقیم به سؤال درباره سازنده (بدون رفتن به سرور) ---
+    # --- پاسخ مستقیم به سؤال درباره سازنده ---
     creator_keywords = ["سازنده", "خالق", "چه کسی ساختت", "کی ساختت", "سازندت", "تو را ساخت", "ساخت تو"]
     if any(k in prompt for k in creator_keywords):
         reply = "هوشا: سازنده من احسان فریدونی است؛ کسی که پس از ماه‌ها تلاش و پشتکار، من را ساخت. ❤️"
@@ -84,10 +100,21 @@ if prompt := st.chat_input("پیام خود را بنویسید..."):
         st.session_state.messages.append({"role": "assistant", "content": reply})
         st.stop()
 
+    # --- چک کردن اینکه کاربر کلید API خودش را وارد کرده باشد ---
+    if not st.session_state.user_api_key:
+        with st.chat_message("assistant"):
+            st.warning("⚠️ لطفاً ابتدا از بالای صفحه، کلید API خودت را وارد کن تا بتوانم جواب بدهم.")
+        st.stop()
+
     with st.chat_message("assistant"):
         with st.spinner("هوشا در حال پردازش..."):
             try:
-                headers = {"Authorization": f"Bearer {AVALAI_API_KEY}", "Content-Type": "application/json"}
+                headers = {
+                    "Authorization": f"Bearer {st.session_state.user_api_key}",
+                    "Content-Type": "application
+
+/json"
+                }
                 data = {"model": MODEL_NAME, "messages": st.session_state.messages}
                 response = requests.post(API_URL, headers=headers, json=data, timeout=30)
 
@@ -103,7 +130,11 @@ if prompt := st.chat_input("پیام خود را بنویسید..."):
                             f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3"></audio>',
                             unsafe_allow_html=True
                         )
+                elif response.status_code == 401:
+                    st.error("کلید API نامعتبر است. لطفاً کلید خود را دوباره بررسی و وارد کنید.")
+                elif response.status_code == 402:
+                    st.error("موجودی حساب شما کافی نیست. لطفاً حساب خود را شارژ کنید.")
                 else:
-                    st.error("خطا در ارتباط با سرور یا کلید API")
+                    st.error(f"خطا در ارتباط با سرور (کد: {response.status_code})")
             except Exception:
-                st.error("ارتباط برقرار نشد! اینترنت را چک کنید.")
+                st.error("ارتباط برقرار نشد! اینترنت خود را چک کنید.")
