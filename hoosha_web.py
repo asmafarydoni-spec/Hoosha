@@ -111,9 +111,7 @@ if prompt := st.chat_input("پیام خود را بنویسید..."):
             try:
                 headers = {
                     "Authorization": f"Bearer {st.session_state.user_api_key}",
-                    "Content-Type": "application
-
-/json"
+                    "Content-Type": "application/json"
                 }
                 data = {"model": MODEL_NAME, "messages": st.session_state.messages}
                 response = requests.post(API_URL, headers=headers, json=data, timeout=30)
