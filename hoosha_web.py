@@ -66,7 +66,8 @@ with st.expander("🔑 تنظیم کلید API خودت (اینجا کلیک ک�
     key_input = st.text_input(
         "کلید API آوال‌ای خودت را اینجا وارد کن:",
         value=st.session_state.user_api_key,
-        type="password"
+        type="password",
+        key="unique_api_key_input"
     )
     if st.button("ذخیره کلید"):
         if key_input.strip():
