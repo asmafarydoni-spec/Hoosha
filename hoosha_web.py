@@ -113,9 +113,7 @@ if prompt := st.chat_input("پیام خود را بنویسید..."):
         st.stop()
 
     if not st.session_state.user_api_key:
-        with st.chat_message("assis
-
-tant"):
+        with st.chat_message("assistant"):
             st.warning("⚠️ لطفاً ابتدا از بالای صفحه، کلید API خودت را وارد کن تا بتوانم جواب بدهم.")
         st.stop()
 
