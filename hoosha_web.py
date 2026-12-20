@@ -10,7 +10,6 @@ st.set_page_config(page_title="هوشا", page_icon="⚡", layout="centered")
 API_URL = "https://api.avalai.ir/v1/chat/completions"
 MODEL_NAME = "gemini-3.8-flash"
 
-# --- ظاهر تیره و نئونی ---
 st.markdown("""
 <style>
 .stApp {
@@ -42,7 +41,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- بخش وارد کردن کلید API توسط خود کاربر ---
 if "user_api_key" not in st.session_state:
     st.session_state.user_api_key = ""
 
@@ -50,38 +48,23 @@ with st.expander("🔑 تنظیم کلید API خودت (اینجا کلیک ک�
     st.markdown("""
     ### 📖 راهنمای ساختن کلید API (فقط ۳ دقیقه)
 
-    برای استفاده از هوشا، باید یک کلید API رایگان از سایت آوال‌ای بگیری:
+    برای استفاده از هوشا، باید یک کلید API از سایت آوال‌ای بگیری:
 
-    1. *ورود به سایت: برو به آدرس chat.avalai.ir
-    2. ثبت‌نام: با شماره موبایلت ثبت‌نام کن (کد تایید پیامک می‌شه).
-    3. رفتن به کلیدها: از منوی سمت راست، روی «کلیدهای API» کلیک کن.
-    4. ساختن کلید: روی دکمه «ایجاد کلید جدید» بزن، یک اسم بذار (مثلاً Hoosha) و تایید کن.
-    5. کپی کردن: کد طولانی که با aa- شروع می‌شه رو کپی کن (فقط یک بار نشون داده می‌شه).
-    6. شارژ حساب (اختیاری): اگر موجودی حسابت صفر بود، از بخش «مالی» یک شارژ کوچیک (مثلاً ۱۰ هزار تومان) انجام بده.
-    7. وارد کردن در برنامه: کلید کپی‌شده رو در کادر زیر پیست کن و دکمه «ذخیره کلید»* رو بزن.
-
-    ✅ تمام! حالا می‌تونی با هوشا چت کنی و هزینه‌اش از حساب خودت کم می‌شه.
+    1. برو به سایت chat.avalai.ir و با شماره موبایلت ثبت‌نام کن.
+    2. از منوی سمت راست، روی *«کلیدهای API» کلیک کن.
+    3. روی «ایجاد کلید جدید» بزن، یک اسم بذار و تایید کن.
+    4. کد طولانی که با aa- شروع می‌شود را کپی کن (فقط یک بار نشان داده می‌شود).
+    5. اگر موجودی حسابت صفر بود، از بخش «مالی» کمی شارژ کن.
+    6. کلید را در کادر زیر پیست کن و دکمه «ذخیره کلید»* را بزن.
     """)
-    key_input = st.text_input(
-      "اوال ای خودت را اینجا وارد کلید API
-کن:",
-value=st.session_state.user_api_key,
-        type="password",
-        key="unique_api_key_input"
-        (
-        
-    if st.button("ذخیره کلید"):
-        if key_input.strip():
-            st.session_state.user_api_key = key_input.strip()
-            st.success("✅ کلید ذخیره شد! حالا می‌تونی چت کنی.")
-            st.rerun()
-        else:
-            st.warning("⚠️ کلید نمی‌تواند خالی باشد.")
+
     key_input = st.text_input(
         "کلید API آوال‌ای خودت را اینجا وارد کن:",
         value=st.session_state.user_api_key,
-        type="password"
+        type="password",
+        key="unique_api_key_input"
     )
+
     if st.button("ذخیره کلید"):
         if key_input.strip():
             st.session_state.user_api_key = key_input.strip()
@@ -121,7 +104,6 @@ if prompt := st.chat_input("پیام خود را بنویسید..."):
         st.markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
 
-    # --- پاسخ مستقیم به سؤال درباره سازنده ---
     creator_keywords = ["سازنده", "خالق", "چه کسی ساختت", "کی ساختت", "سازندت", "تو را ساخت", "ساخت تو"]
     if any(k in prompt for k in creator_keywords):
         reply = "هوشا: سازنده من احسان فریدونی است؛ کسی که پس از ماه‌ها تلاش و پشتکار، من را ساخت. ❤️"
@@ -130,9 +112,10 @@ if prompt := st.chat_input("پیام خود را بنویسید..."):
         st.session_state.messages.append({"role": "assistant", "content": reply})
         st.stop()
 
-    # --- چک کردن اینکه کاربر کلید API خودش را وارد کرده باشد ---
     if not st.session_state.user_api_key:
-        with st.chat_message("assistant"):
+        with st.chat_message("assis
+
+tant"):
             st.warning("⚠️ لطفاً ابتدا از بالای صفحه، کلید API خودت را وارد کن تا بتوانم جواب بدهم.")
         st.stop()
 
@@ -162,6 +145,8 @@ if prompt := st.chat_input("پیام خود را بنویسید..."):
                     st.error("کلید API نامعتبر است. لطفاً کلید خود را دوباره بررسی و وارد کنید.")
                 elif response.status_code == 402:
                     st.error("موجودی حساب شما کافی نیست. لطفاً حساب خود را شارژ کنید.")
+                elif response.status_code == 429:
+                    st.error("تعداد درخواست‌ها زیاد است. چند لحظه صبر کنید و دوباره تلاش کنید.")
                 else:
                     st.error(f"خطا در ارتباط با سرور (کد: {response.status_code})")
             except Exception:
